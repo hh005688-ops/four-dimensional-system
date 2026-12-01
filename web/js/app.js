@@ -514,19 +514,23 @@ var nestPieChartInstance = null;
           '<span style="color:' + pc + '; font-weight:600;">損益 ' + (pnl < 0 ? '-' : (pnl > 0 ? '+' : '')) + unit + Math.abs(Math.round(pnl)).toLocaleString() + '</span>'
         : '';
 
-      return '<div style="padding:12px 0; border-top:1px solid var(--border); cursor:pointer;" onclick="openStockModal(\'' + s.market + '\',' + Number(s.row) + ')">' +
-               '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">' +
+      var ratioText = ratio + '%' + (hasTarget ? ' / 目標 ' + (+target.toFixed(1)) + '%' : '');
+      var tickHtml = hasTarget
+        ? '<div title="目標 ' + (+target.toFixed(1)) + '%" style="position:absolute; top:-1px; bottom:-1px; width:2px; left:' + Math.min(99, target) + '%; background:var(--text); opacity:0.85;"></div>'
+        : '';
+
+      return '<div style="padding:10px 0; border-top:1px solid var(--border); cursor:pointer;" onclick="openStockModal(\'' + s.market + '\',' + Number(s.row) + ')">' +
+               '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px;">' +
                  '<span style="font-size:14px; font-weight:700; color:var(--text);"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';margin-right:6px;vertical-align:middle;"></span>' + s.code + ' <span style="font-weight:500; color:var(--subtext); font-size:12px;">' + s.name + '</span></span>' +
                  '<span style="color:' + color + '; font-weight:700; font-size:14px; white-space:nowrap;">$' + Math.round(mVal).toLocaleString() + '</span>' +
                '</div>' +
-               '<div style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--subtext); margin-bottom:8px;">' +
-                 priceHtml + changeHtml +
+               '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:var(--subtext); margin-bottom:6px;">' +
+                 '<span style="display:flex; flex-wrap:wrap; gap:2px 10px;">' + priceHtml + changeHtml + '</span>' +
+                 '<span style="white-space:nowrap;">' + ratioText + '</span>' +
                '</div>' +
-               '<div style="display:flex; align-items:center; gap:10px;">' +
-                 '<div class="alloc-track" style="flex:1;">' +
-                   '<div class="alloc-fill" style="background:' + color + '; width:' + Math.min(100, Math.max(2, ratioNum)) + '%;"></div>' +
-                 '</div>' +
-                 '<span style="font-size:12px; color:var(--subtext); white-space:nowrap; min-width:78px; text-align:right;">' + ratio + '%' + (hasTarget ? ' / 目標 ' + (+target.toFixed(1)) + '%' : '') + '</span>' +
+               '<div class="alloc-track" style="position:relative; height:8px; overflow:visible;">' +
+                 '<div class="alloc-fill" style="background:' + color + '; width:' + Math.min(100, Math.max(2, ratioNum)) + '%;"></div>' +
+                 tickHtml +
                '</div>' +
              '</div>';
     }).join('');
