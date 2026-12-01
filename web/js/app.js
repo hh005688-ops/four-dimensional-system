@@ -603,7 +603,13 @@ var nestPieChartInstance = null;
           '<h3 style="margin:0; font-size:16px;">[' + s.market + '] ' + s.code + ' ' + s.name + '</h3>' +
           '<button onclick="closeStockModal()" style="width:auto; padding:2px 10px; margin:0; font-size:18px; background:transparent; border:none; color:var(--subtext);">✕</button>' +
         '</div>' +
-        '<div style="font-size:12px; color:var(--subtext); margin-bottom:12px;">目前庫存 ' + Number(s.totalQty).toLocaleString() + ' 股</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:2px 12px; font-size:12px; color:var(--subtext); margin-bottom:12px;">' +
+          '<span>目前庫存 <b style="color:var(--text);">' + Number(s.totalQty).toLocaleString() + '</b> 股</span>' +
+          (Number(s.price) > 0
+            ? '<span>現價 <b style="color:var(--text);">' + (s.market === 'TW' ? '$' : 'US$') + Number(s.price).toLocaleString(undefined, {maximumFractionDigits: 2}) + '</b></span>' +
+              '<span style="font-weight:600; color:' + (Number(s.dayPct) > 0 ? 'var(--danger)' : (Number(s.dayPct) < 0 ? 'var(--accent)' : 'var(--subtext)')) + ';">' + (Number(s.dayPct) > 0 ? '+' : '') + (Number(s.dayPct) || 0).toFixed(2) + '%</span>'
+            : '') +
+        '</div>' +
         '<div id="stockModalTabs" style="display:flex; gap:6px; margin-bottom:12px;"></div>' +
         '<div id="stockModalBody"></div>' +
         '<div id="stockModalLoader" class="loading">⏳ 資料處理中，請稍候...</div>' +
