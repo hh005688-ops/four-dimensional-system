@@ -48,6 +48,8 @@ function getInitDataUniversal(sheetIdentifier) {
         var code = String(twData[i][0]).trim();
         var name = String(twData[i][1]).trim();
         var price = parseNum_(twData[i][2]); // C 欄 現價
+        var prevClose = parseNum_(twData[i][3]); // D 欄 昨收
+        var dayPnl = parseNum_(twData[i][7]);    // H 欄 今日損益 (台幣)
         var qty = parseNum_(twData[i][4]);
         var mVal = parseNum_(twData[i][5]);
         var pQty = parseNum_(twData[i][8]);
@@ -59,6 +61,8 @@ function getInitDataUniversal(sheetIdentifier) {
             code: code,
             name: name,
             price: price,
+            dayPnl: dayPnl,
+            dayPct: prevClose > 0 ? +((price / prevClose - 1) * 100).toFixed(2) : 0,
             totalQty: qty,
             pledgedQty: pQty,
             unpledgedQty: Math.max(0, qty - pQty),
@@ -79,6 +83,8 @@ function getInitDataUniversal(sheetIdentifier) {
         var uCode = String(usData[j][0]).trim();
         var uName = String(usData[j][1]).trim();
         var uPrice = parseNum_(usData[j][2]); // C 欄 現價 (美元)
+        var uPrev = parseNum_(usData[j][3]);  // D 欄 昨收
+        var uDayPnl = parseNum_(usData[j][6]); // G 欄 今日損益 (美元)
         var uQty = parseNum_(usData[j][4]);
         var uTwdVal = parseNum_(usData[j][8]);
         var uTRatio = parseNum_(usData[j][10]) * 100; // K 欄 (第11欄，索引10) 目標佔比
@@ -89,6 +95,8 @@ function getInitDataUniversal(sheetIdentifier) {
             code: uCode,
             name: uName,
             price: uPrice,
+            dayPnl: uDayPnl,
+            dayPct: uPrev > 0 ? +((uPrice / uPrev - 1) * 100).toFixed(2) : 0,
             totalQty: uQty,
             pledgedQty: 0,
             unpledgedQty: uQty,

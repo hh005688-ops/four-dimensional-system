@@ -473,24 +473,49 @@ var nestPieChartInstance = null;
              '</div>';
     }
 
+    // 台股慣例：紅漲、綠跌
+    function pnlColor_(v) { return v > 0 ? 'var(--danger)' : (v < 0 ? 'var(--accent)' : 'var(--subtext)'); }
+    function signed_(v, digits) {
+      var n = Number(v) || 0;
+      var t = Math.abs(n).toLocaleString(undefined, {maximumFractionDigits: digits});
+      return (n > 0 ? '+' : (n < 0 ? '-' : '')) + t;
+    }
+
     var rows = list.map(function(s, idx) {
+      var isTW = (s.market === 'TW');
       var mVal = Number(s.marketVal) || 0;
       var ratioNum = total > 0 ? (mVal / total) * 100 : 0;
       var ratio = ratioNum.toFixed(1);
       var color = colors[idx % colors.length];
       var target = Number(s.targetRatio);
       var hasTarget = !isNaN(target) && target > 0;
-      var targetHtml = hasTarget
-        ? '<span style="font-size:11px; color:var(--subtext); margin-left:6px;">目標 ' + target.toFixed(1) + '%</span>'
+      var price = Number(s.price) || 0;
+      var pct = Number(s.dayPct) || 0;
+      var pnl = Number(s.dayPnl) || 0;
+      var pc = pnlColor_(pct || pnl);
+      var unit = isTW ? '$' : 'US$';
+
+      var priceHtml = price > 0
+        ? '<span>現價 <b style="color:var(--text);">' + unit + price.toLocaleString(undefined, {maximumFractionDigits: 2}) + '</b></span>'
+        : '';
+      var changeHtml = price > 0
+        ? '<span style="color:' + pc + '; font-weight:600;">' + signed_(pct, 2) + '%</span>' +
+          '<span style="color:' + pc + '; font-weight:600;">損益 ' + (pnl < 0 ? '-' : (pnl > 0 ? '+' : '')) + unit + Math.abs(Math.round(pnl)).toLocaleString() + '</span>'
         : '';
 
-      return '<div style="margin-bottom: 10px; cursor:pointer;" onclick="openStockModal(\'' + s.market + '\',' + Number(s.row) + ')">' +
-               '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; gap:8px;">' +
-                 '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';margin-right:6px;vertical-align:middle;"></span>' + s.code + ' ' + s.name + targetHtml + '</span>' +
-                 '<span style="color:' + color + '; font-weight:bold; white-space:nowrap;">$' + Math.round(mVal).toLocaleString() + ' (' + ratio + '%)</span>' +
+      return '<div style="padding:12px 0; border-top:1px solid var(--border); cursor:pointer;" onclick="openStockModal(\'' + s.market + '\',' + Number(s.row) + ')">' +
+               '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">' +
+                 '<span style="font-size:14px; font-weight:700; color:var(--text);"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + color + ';margin-right:6px;vertical-align:middle;"></span>' + s.code + ' <span style="font-weight:500; color:var(--subtext); font-size:12px;">' + s.name + '</span></span>' +
+                 '<span style="color:' + color + '; font-weight:700; font-size:14px; white-space:nowrap;">$' + Math.round(mVal).toLocaleString() + '</span>' +
                '</div>' +
-               '<div class="alloc-track">' +
-                 '<div class="alloc-fill" style="background:' + color + '; width:' + Math.min(100, Math.max(2, ratioNum)) + '%;"></div>' +
+               '<div style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--subtext); margin-bottom:8px;">' +
+                 priceHtml + changeHtml +
+               '</div>' +
+               '<div style="display:flex; align-items:center; gap:10px;">' +
+                 '<div class="alloc-track" style="flex:1;">' +
+                   '<div class="alloc-fill" style="background:' + color + '; width:' + Math.min(100, Math.max(2, ratioNum)) + '%;"></div>' +
+                 '</div>' +
+                 '<span style="font-size:12px; color:var(--subtext); white-space:nowrap; min-width:78px; text-align:right;">' + ratio + '%' + (hasTarget ? ' / 目標 ' + (+target.toFixed(1)) + '%' : '') + '</span>' +
                '</div>' +
              '</div>';
     }).join('');
