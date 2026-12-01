@@ -47,6 +47,7 @@ function getInitDataUniversal(sheetIdentifier) {
         if (isStockAreaBoundary_(twData[i][0])) break;
         var code = String(twData[i][0]).trim();
         var name = String(twData[i][1]).trim();
+        var price = parseNum_(twData[i][2]); // C 欄 現價
         var qty = parseNum_(twData[i][4]);
         var mVal = parseNum_(twData[i][5]);
         var pQty = parseNum_(twData[i][8]);
@@ -57,6 +58,7 @@ function getInitDataUniversal(sheetIdentifier) {
             market: "TW",
             code: code,
             name: name,
+            price: price,
             totalQty: qty,
             pledgedQty: pQty,
             unpledgedQty: Math.max(0, qty - pQty),
@@ -76,6 +78,7 @@ function getInitDataUniversal(sheetIdentifier) {
         if (isStockAreaBoundary_(usData[j][0])) break;
         var uCode = String(usData[j][0]).trim();
         var uName = String(usData[j][1]).trim();
+        var uPrice = parseNum_(usData[j][2]); // C 欄 現價 (美元)
         var uQty = parseNum_(usData[j][4]);
         var uTwdVal = parseNum_(usData[j][8]);
         var uTRatio = parseNum_(usData[j][10]) * 100; // K 欄 (第11欄，索引10) 目標佔比
@@ -85,6 +88,7 @@ function getInitDataUniversal(sheetIdentifier) {
             market: "US",
             code: uCode,
             name: uName,
+            price: uPrice,
             totalQty: uQty,
             pledgedQty: 0,
             unpledgedQty: uQty,

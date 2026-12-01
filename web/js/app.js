@@ -515,6 +515,10 @@ var nestPieChartInstance = null;
         : ('美股折台幣 $' + Math.round(s.marketVal).toLocaleString());
       
       var isTW = (s.market === 'TW');
+      var priceNum = Number(s.price);
+      if (priceNum > 0) {
+        subText = '現價 ' + (isTW ? '' : 'US$') + priceNum.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' | ' + subText;
+      }
       html += '<div class="list-item"' + (isTW ? ' style="cursor:pointer;" onclick="openStockModal(\'TW\',' + Number(s.row) + ',\'pledge\')"' : '') + '>' +
               '<div>' +
                 '<div class="name">[' + s.market + '] ' + s.code + ' ' + s.name + '</div>' +
