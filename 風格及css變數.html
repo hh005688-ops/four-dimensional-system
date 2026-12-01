@@ -46,10 +46,23 @@
 
   .hero-board { background: var(--hero-grad); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
   .hero-title { font-size: 12px; color: var(--subtext); margin-bottom: 4px; letter-spacing: 1px; font-weight: 600; }
-  .hero-networth { font-size: 32px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 14px; }
+  .hero-networth { font-size: 38px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 14px; }
   .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid rgba(212, 175, 55, 0.2); padding-top: 12px; }
   .hero-stat .stat-label { font-size: 11px; color: var(--subtext); margin-bottom: 2px; }
   .hero-stat .stat-val { font-size: 16px; font-weight: bold; }
+
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .risk-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 14px 16px; border-left: 4px solid var(--border); }
+  .risk-box.ok { border-left-color: var(--accent); }
+  .risk-box.warn { border-left-color: var(--warning); }
+  .risk-box.bad { border-left-color: var(--danger); }
+  .risk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; min-height: 20px; }
+  .risk-top .label { font-size: 12px; color: var(--subtext); font-weight: 600; }
+  .risk-val { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+  .risk-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--card-sub); color: var(--subtext); }
+  .risk-box.ok .risk-badge { color: var(--accent); }
+  .risk-box.warn .risk-badge { color: var(--warning); }
+  .risk-box.bad .risk-badge { color: var(--danger); }
 
   .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
   .kpi-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }

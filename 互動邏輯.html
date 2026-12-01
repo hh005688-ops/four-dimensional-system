@@ -240,6 +240,17 @@
           document.getElementById('dispTotalLiab').innerText = "$" + Math.round(Number(data.totalLiabilities) || 0).toLocaleString();
           document.getElementById('dispCash').innerText = "$" + Math.round(Number(data.currentCash) || 0).toLocaleString();
           document.getElementById('dispMaintenance').innerText = Number(data.pledgeMaintenance).toFixed(2) + "%";
+          (function() {
+            var m = Number(data.pledgeMaintenance) || 0;
+            var box = document.getElementById('riskBoxMaint');
+            var badge = document.getElementById('dispMaintStatus');
+            var level = m <= 0 ? '' : (m < 160 ? 'bad' : (m < 200 ? 'warn' : 'ok'));
+            var text = m <= 0 ? '--' : (m < 160 ? '警戒' : (m < 200 ? '注意' : '安全'));
+            var color = level === 'bad' ? 'var(--danger)' : (level === 'warn' ? 'var(--warning)' : (level === 'ok' ? 'var(--accent)' : 'var(--text)'));
+            if (box) box.className = 'risk-box' + (level ? ' ' + level : '');
+            if (badge) badge.innerText = text;
+            document.getElementById('dispMaintenance').style.color = color;
+          })();
           document.getElementById('dispLeverage').innerText = Number(data.realLeverage || data.coverageRatio).toFixed(2) + " x";
           document.getElementById('dispAssetBeta').innerText = Number(data.assetBeta).toFixed(2);
 
