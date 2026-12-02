@@ -393,6 +393,20 @@ var nestPieChartInstance = null;
     var subColor = isLight ? '#64748b' : '#9ca3af';
     var borderColor = isLight ? '#ffffff' : '#121824';
 
+    // 佔比小於 3% 的區塊：不畫標籤與引線，避免文字擠在一起（滑過仍可看到數字）
+    function hideSmall_(list) {
+      return list.map(function(d) {
+        var pct = pack.pieTotal > 0 ? (d.value / pack.pieTotal) * 100 : 0;
+        if (pct >= 3) return d;
+        var c = {}; for (var k in d) c[k] = d[k];
+        c.label = { show: false };
+        c.labelLine = { show: false };
+        return c;
+      });
+    }
+    var innerData_ = hideSmall_(pack.inner);
+    var outerData_ = hideSmall_(pack.outer);
+
     if (nestPieChartInstance) nestPieChartInstance.dispose();
     nestPieChartInstance = echarts.init(chartDom, isLight ? undefined : 'dark');
 
@@ -424,7 +438,7 @@ var nestPieChartInstance = null;
             }
           },
           labelLine: { length: 8, length2: 6 },
-          data: pack.inner
+          data: innerData_
         },
         {
           name: '標的佔比',
@@ -444,7 +458,7 @@ var nestPieChartInstance = null;
             }
           },
           labelLine: { length: 10, length2: 8 },
-          data: pack.outer
+          data: outerData_
         }
       ]
     });
