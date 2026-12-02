@@ -232,8 +232,12 @@
           globalData = data;
           globalData.stocks = (globalData.stocks || []).filter(isInventoryStock_);
           
-          document.getElementById('connStatus').innerText = "✅ 已連線：" + data.sheetName;
-          document.getElementById('topStatus').innerText = "🟢 " + data.sheetName + " 已連線";
+          var nowD_ = new Date();
+          var hhmm_ = ('0' + nowD_.getHours()).slice(-2) + ':' + ('0' + nowD_.getMinutes()).slice(-2);
+          document.getElementById('connStatus').innerText = "✅ 已連線：" + String(data.sheetName || '').replace(/\*/g, '');
+          document.getElementById('topStatus').innerText = "🟢 已連線 · " + hhmm_;
+          var futBadge_ = document.getElementById('futUpdateBadge');
+          if (futBadge_) futBadge_.innerText = "讀取於 " + hhmm_;
           
           document.getElementById('dispNetWorth').innerText = "$" + Math.round(Number(data.netWorth) || 0).toLocaleString();
           document.getElementById('dispTotalAssets').innerText = "$" + Math.round(Number(data.totalAssets) || 0).toLocaleString();
