@@ -236,8 +236,6 @@
           var hhmm_ = ('0' + nowD_.getHours()).slice(-2) + ':' + ('0' + nowD_.getMinutes()).slice(-2);
           document.getElementById('connStatus').innerText = "✅ 已連線：" + String(data.sheetName || '').replace(/\*/g, '');
           document.getElementById('topStatus').innerText = "🟢 已連線 · " + hhmm_;
-          var futBadge_ = document.getElementById('futUpdateBadge');
-          if (futBadge_) futBadge_.innerText = "讀取於 " + hhmm_;
           
           document.getElementById('dispNetWorth').innerText = "$" + Math.round(Number(data.netWorth) || 0).toLocaleString();
           (function() {
@@ -270,6 +268,8 @@
           renderStockList(globalData.stocks);
           renderFutures(data.futures);
           renderDebtList(data.pledges, data.loans);
+          var debtBadge_ = document.getElementById('debtBadge');
+          if (debtBadge_) debtBadge_.innerText = "負債 $" + Math.round(Number(data.totalLiabilities) || 0).toLocaleString();
           initDispatchSelects(globalData);
         })) {
           document.getElementById('connStatus').innerText = "🔒 授權失敗，未解鎖";
@@ -779,6 +779,8 @@
     document.getElementById('twFutMargin').innerText = "$" + Number(fut.twEquity).toLocaleString();
     document.getElementById('usFutPos').innerText = "未平倉：" + fut.usPosition + " (匯率 " + fut.usRate + ")";
     document.getElementById('usFutMargin').innerText = "$" + Number(fut.usEquityTwd).toLocaleString();
+    var fb = document.getElementById('futUpdateBadge');
+    if (fb) fb.innerText = "權益 $" + Math.round((Number(fut.twEquity) || 0) + (Number(fut.usEquityTwd) || 0)).toLocaleString();
   }
 
   function renderDebtList(pledges, loans) {
