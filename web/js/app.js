@@ -239,6 +239,13 @@ var nestPieChartInstance = null;
           if (futBadge_) futBadge_.innerText = "讀取於 " + hhmm_;
           
           document.getElementById('dispNetWorth').innerText = "$" + Math.round(Number(data.netWorth) || 0).toLocaleString();
+          (function() {
+            var tp = Math.round(Number(data.todayProfit) || 0);
+            var el = document.getElementById('dispTodayProfit');
+            if (!el) return;
+            el.innerText = '今日損益 ' + (tp > 0 ? '+' : (tp < 0 ? '-' : '')) + '$' + Math.abs(tp).toLocaleString();
+            el.style.color = tp > 0 ? 'var(--danger)' : (tp < 0 ? 'var(--accent)' : 'var(--subtext)');
+          })();
           document.getElementById('dispTotalAssets').innerText = "$" + Math.round(Number(data.totalAssets) || 0).toLocaleString();
           document.getElementById('dispTotalLiab').innerText = "$" + Math.round(Number(data.totalLiabilities) || 0).toLocaleString();
           document.getElementById('dispCash').innerText = "$" + Math.round(Number(data.currentCash) || 0).toLocaleString();
