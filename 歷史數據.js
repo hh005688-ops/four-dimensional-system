@@ -180,6 +180,38 @@ function syncOneYearHistory(ss) {
   return { success: true, message: "⚡ 台美股歷史數據與 Beta/Alpha 已全數刷新計算完成！" };
 }
 
+// 拆分保護：單日報酬率超過 ±50% 幾乎一定是拆分/資料錯誤（正二最多一天漲跌約 ±20%），
+// 這種日子不納入 Beta 計算，避免拆分日的假暴跌把 Beta 拉歪
+var MAX_DAILY_RETURN = 0.5;
+
+/**
+ * Beta 斜率（最小平方法）。rawData 為二維陣列（每列一天），stockIdx / benchIdx 為報酬率所在欄位索引。
+ * （由 calculateAndWriteBetaAlpha 內部原樣搬出，運算邏輯未改；僅多一個 rawData 參數）
+ */
+function calculateSlope(rawData, stockIdx, benchIdx, startRow) {
+  if (stockIdx === undefined || benchIdx === undefined) return 0;
+  var sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, count = 0;
+
+  for (var r = (startRow || 0); r < rawData.length; r++) {
+    var y = Number(rawData[r][stockIdx]);
+    var x = Number(rawData[r][benchIdx]);
+
+    if (!isNaN(x) && !isNaN(y) && rawData[r][stockIdx] !== "" && rawData[r][benchIdx] !== "" &&
+        Math.abs(x) <= MAX_DAILY_RETURN && Math.abs(y) <= MAX_DAILY_RETURN) {
+      sumX += x;
+      sumY += y;
+      sumXY += x * y;
+      sumX2 += x * x;
+      count++;
+    }
+  }
+  if (count < 2) return 0;
+  var denominator = (count * sumX2 - sumX * sumX);
+  if (denominator === 0) return 0;
+  var slope = (count * sumXY - sumX * sumY) / denominator;
+  return Math.round(slope * 100) / 100;
+}
+
 /**
  * ⚡ 內部核心函式：純數值 Slope (Beta) 與 Alpha 記憶體批次運算
  */
@@ -229,34 +261,6 @@ function calculateAndWriteBetaAlpha(ss, dataSheet) {
     return n;
   }
 
-  // 拆分保護：單日報酬率超過 ±50% 幾乎一定是拆分/資料錯誤（正二最多一天漲跌約 ±20%），
-  // 這種日子不納入 Beta 計算，避免拆分日的假暴跌把 Beta 拉歪
-  var MAX_DAILY_RETURN = 0.5;
-
-  function calculateSlope(stockIdx, benchIdx, startRow) {
-    if (stockIdx === undefined || benchIdx === undefined) return 0;
-    var sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, count = 0;
-
-    for (var r = (startRow || 0); r < rawData.length; r++) {
-      var y = Number(rawData[r][stockIdx]);
-      var x = Number(rawData[r][benchIdx]);
-
-      if (!isNaN(x) && !isNaN(y) && rawData[r][stockIdx] !== "" && rawData[r][benchIdx] !== "" &&
-          Math.abs(x) <= MAX_DAILY_RETURN && Math.abs(y) <= MAX_DAILY_RETURN) {
-        sumX += x;
-        sumY += y;
-        sumXY += x * y;
-        sumX2 += x * x;
-        count++;
-      }
-    }
-    if (count < 2) return 0;
-    var denominator = (count * sumX2 - sumX * sumX);
-    if (denominator === 0) return 0;
-    var slope = (count * sumXY - sumX * sumY) / denominator;
-    return Math.round(slope * 100) / 100;
-  }
-
   // 🇹🇼 台股區計算回寫
   var twSheet = ss.getSheetByName("台股區");
   if (twSheet) {
@@ -282,13 +286,13 @@ function calculateAndWriteBetaAlpha(ss, dataSheet) {
       var cIdx = colMap["TPE:" + code + " 報酬率"];
       if (cIdx === undefined) cIdx = colMap[code + " 報酬率"];
 
-      var beta = (cIdx !== undefined) ? calculateSlope(cIdx, twBenchIdx) : 0;
+      var beta = (cIdx !== undefined) ? calculateSlope(rawData, cIdx, twBenchIdx) : 0;
       twBetaWrites.push([beta]);
       weightedTwBetaSum += beta * mVal;
 
-      var beta6m = (cIdx !== undefined) ? calculateSlope(cIdx, twBenchIdx, halfStartRow) : 0;
+      var beta6m = (cIdx !== undefined) ? calculateSlope(rawData, cIdx, twBenchIdx, halfStartRow) : 0;
       weightedTwBeta6mSum += beta6m * mVal;
-      var beta3m = (cIdx !== undefined) ? calculateSlope(cIdx, twBenchIdx, threeStartRow) : 0;
+      var beta3m = (cIdx !== undefined) ? calculateSlope(rawData, cIdx, twBenchIdx, threeStartRow) : 0;
       weightedTwBeta3mSum += beta3m * mVal;
       twLog.push(["台股", code, beta, beta6m, beta3m]);
     }
@@ -344,13 +348,13 @@ function calculateAndWriteBetaAlpha(ss, dataSheet) {
       }
 
       var uIdx = colMap[uCode + " 報酬率"];
-      var uBeta = (uIdx !== undefined) ? calculateSlope(uIdx, usBenchIdx) : 0;
+      var uBeta = (uIdx !== undefined) ? calculateSlope(rawData, uIdx, usBenchIdx) : 0;
       usBetaWrites.push([uBeta]);
       weightedUsBetaSum += uBeta * uVal;
 
-      var uBeta6m = (uIdx !== undefined) ? calculateSlope(uIdx, usBenchIdx, halfStartRow) : 0;
+      var uBeta6m = (uIdx !== undefined) ? calculateSlope(rawData, uIdx, usBenchIdx, halfStartRow) : 0;
       weightedUsBeta6mSum += uBeta6m * uVal;
-      var uBeta3m = (uIdx !== undefined) ? calculateSlope(uIdx, usBenchIdx, threeStartRow) : 0;
+      var uBeta3m = (uIdx !== undefined) ? calculateSlope(rawData, uIdx, usBenchIdx, threeStartRow) : 0;
       weightedUsBeta3mSum += uBeta3m * uVal;
       usLog.push(["美股", uCode, uBeta, uBeta6m, uBeta3m]);
     }
@@ -391,9 +395,9 @@ function calculateAndWriteBetaAlpha(ss, dataSheet) {
     // 有效資料太少（例如 GoogleFinance 抓不到該代號）就不記錄，避免記到 0 的假資料
     if (countValidPairs(wIdx, twBenchIdx, 0) < 60) continue;
     watchLog.push(["正二", ETF2X_WATCH[wi],
-      calculateSlope(wIdx, twBenchIdx),
-      calculateSlope(wIdx, twBenchIdx, halfStartRow),
-      calculateSlope(wIdx, twBenchIdx, threeStartRow)]);
+      calculateSlope(rawData, wIdx, twBenchIdx),
+      calculateSlope(rawData, wIdx, twBenchIdx, halfStartRow),
+      calculateSlope(rawData, wIdx, twBenchIdx, threeStartRow)]);
   }
   if (watchLog.length > 0 && countValidBench(twBenchIdx) >= MIN_VALID_BENCH_ROWS) {
     betaLog = betaLog.concat(watchLog);
