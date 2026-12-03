@@ -138,56 +138,13 @@ if (!accessCheck.success) {
     dailyData = dailySheet.getRange(2, 1, dailyLastRow - 1, 8).getValues();
   }
 
-  function parseToDate(val) {
-    if (!val) return null;
-    if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
-    const d = new Date(val);
-    return isNaN(d.getTime()) ? null : d;
-  }
-
-  let prevMonthLastRecord = null; 
-  let targetMonthLastRecord = null; 
-  let marketProduct = 1; 
-  let hasMarketData = false;
-
-  const startOfCurrentMonth = new Date(inputYear, targetMonthIndex, 1);
-  const endOfCurrentMonth = new Date(inputYear, targetMonthIndex + 1, 0, 23, 59, 59);
-
-  for (let i = 0; i < dailyData.length; i++) {
-    const row = dailyData[i];
-    const rowDate = parseToDate(row[0]);
-    if (!rowDate) continue;
-
-    const rowTotalAsset = Number(row[1]) || 0;
-    const rowNetAsset = Number(row[2]) || 0;
-    const rawMarketGain = row[7];
-    let rowMarketReturn = 0;
-    if (typeof rawMarketGain === 'number') {
-      rowMarketReturn = rawMarketGain;
-    } else if (typeof rawMarketGain === 'string') {
-      rowMarketReturn = Number(rawMarketGain.replace(/[%,\s]/g, '')) / 100 || 0;
-    }
-
-    if (rowDate < startOfCurrentMonth) {
-      prevMonthLastRecord = { totalAsset: rowTotalAsset, netAsset: rowNetAsset, date: rowDate };
-    }
-
-    if (rowDate >= startOfCurrentMonth && rowDate <= endOfCurrentMonth) {
-      targetMonthLastRecord = { totalAsset: rowTotalAsset, netAsset: rowNetAsset, date: rowDate };
-      marketProduct *= (1 + rowMarketReturn);
-      hasMarketData = true;
-    }
-  }
-
-  // 6. 後端計算各項核心指標
-  const startAsset = prevMonthLastRecord ? prevMonthLastRecord.totalAsset : 0;
-  const prevNetAsset = prevMonthLastRecord ? prevMonthLastRecord.netAsset : 0;
-  const curNetAsset = targetMonthLastRecord ? targetMonthLastRecord.netAsset : 0;
-
-  const netProfit = (targetMonthLastRecord && prevMonthLastRecord) ? (curNetAsset - prevNetAsset) : 0;
-  const monthReturn = (startAsset > 0) ? (netProfit / startAsset) : 0;
-  const marketReturn = hasMarketData ? (marketProduct - 1) : 0;
-  const alpha = monthReturn - marketReturn;
+  // 6. 後端計算各項核心指標（已抽成純函式 computeMonthlyMetrics_，口徑不變）
+  const metrics = computeMonthlyMetrics_(dailyData, inputYear, inputMonth);
+  const startAsset = metrics.startAsset;
+  const netProfit = metrics.netProfit;
+  const monthReturn = metrics.monthReturn;
+  const marketReturn = metrics.marketReturn;
+  const alpha = metrics.alpha;
 
   // 7. 掃描「月結紀錄」定位行號
   const maxRows = Math.max(recordSheet.getLastRow(), 1);

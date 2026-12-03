@@ -69,37 +69,21 @@ function triggerDailySnapshotUniversal(sheetIdentifier) {
       benchReturn = Number(twSheet.getRange("A12").getValue()) || 0;
     }
 
-    var lastRow = logSheet.getLastRow();
-    var prevCumProfit = 0;
-    var maxMarketVal = totalAsset;
-    var maxNetVal = netAsset;
-
-    if (lastRow >= 2) {
-      var historyData = logSheet.getRange(2, 1, lastRow - 1, 12).getValues();
-      for (var r = 0; r < historyData.length; r++) {
-        var hDate = historyData[r][0];
-        var hDateStr = (hDate instanceof Date) 
-          ? Utilities.formatDate(hDate, tz, "yyyy/MM/dd")
-          : String(hDate).replace(/-/g, "/").trim();
-
-        if (hDateStr !== todayStr) {
-          var mVal = Number(historyData[r][1]) || 0;
-          var nVal = Number(historyData[r][2]) || 0;
-          if (mVal > maxMarketVal) maxMarketVal = mVal;
-          if (nVal > maxNetVal) maxNetVal = nVal;
-
-          if (r === historyData.length - 1 || (r === historyData.length - 2 && String(historyData[historyData.length - 1][0]).includes(todayStr))) {
-            prevCumProfit = Number(historyData[r][6]) || 0;
-          }
-        }
-      }
+    // 與 recordDailySnapshotImpl_ 統一防呆：總資產異常（<= 0）不寫入
+    if (totalAsset <= 0) {
+      return { success: false, message: "⚠️ 總資產數值異常 (<= 0)，終止寫入！" };
     }
 
-    var curMaxMarket = Math.max(maxMarketVal, totalAsset);
-    var curMaxNet    = Math.max(maxNetVal, netAsset);
-    var marketDD     = curMaxMarket > 0 ? (totalAsset - curMaxMarket) / curMaxMarket : 0;
-    var netDD        = curMaxNet > 0 ? (netAsset - curMaxNet) / curMaxNet : 0;
-    var cumProfit    = prevCumProfit + todayProfit;
+    var lastRow = logSheet.getLastRow();
+    var historyData = (lastRow >= 2) ? logSheet.getRange(2, 1, lastRow - 1, 12).getValues() : [];
+    var dd = computeDrawdownSnapshot_(historyData, todayStr, totalAsset, netAsset, todayProfit, function(d) {
+      return Utilities.formatDate(d, tz, "yyyy/MM/dd");
+    });
+    var curMaxMarket = dd.curMaxMarket;
+    var curMaxNet    = dd.curMaxNet;
+    var marketDD     = dd.marketDD;
+    var netDD        = dd.netDD;
+    var cumProfit    = dd.cumProfit;
 
     var snapshotRow = [
       todayStr, totalAsset, netAsset, todayProfit, totalAlpha, todayReturn,

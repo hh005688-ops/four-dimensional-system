@@ -197,8 +197,17 @@ function executeStockTradeUniversal(sheetIdentifier, params) {
     if (!targetSheet) return { success: false, message: "❌ 找不到對應市場分頁" };
 
     var currentQty = Number(targetSheet.getRange(row, 5).getValue()) || 0;
-    var newQty = (action === "BUY") ? (currentQty + qty) : (currentQty - qty);
-    if (newQty < 0) return { success: false, message: "❌ 庫存不足，無法賣出！" };
+    var currentCashBefore = (cashSheet) ? (Number(cashSheet.getRange("H23").getValue()) || 0) : 0;
+    var trade = applyStockTrade_({
+      currentQty: currentQty,
+      currentCash: currentCashBefore,
+      action: action,
+      qty: qty,
+      cashDiff: cashDiff,
+      hasCashSheet: !!cashSheet
+    });
+    if (!trade.ok) return { success: false, message: trade.error };
+    var newQty = trade.newQty;
 
     var codeName = targetSheet.getRange(row, 1).getValue();
     targetSheet.getRange(row, 5).setValue(newQty);
@@ -220,10 +229,8 @@ function executeStockTradeUniversal(sheetIdentifier, params) {
     }
 
     // 買賣現貨的資金進出在交割戶（負債/資金 H23）；總覽 B5 是公式，不寫入
-    if (cashDiff > 0 && cashSheet) {
-      var currentCash = Number(cashSheet.getRange("H23").getValue()) || 0;
-      var newCash = (action === "BUY") ? (currentCash - cashDiff) : (currentCash + cashDiff);
-      cashSheet.getRange("H23").setValue(newCash);
+    if (trade.cashChanged) {
+      cashSheet.getRange("H23").setValue(trade.newCash);
     }
 
     return { 
@@ -252,16 +259,14 @@ function executePledgeTransferUniversal(sheetIdentifier, params) {
 
     var totalQty = Number(twSheet.getRange(row, 5).getValue()) || 0;
     var pledgedQty = Number(twSheet.getRange(row, 9).getValue()) || 0;
-    var unpledgedQty = Math.max(0, totalQty - pledgedQty);
+    var pledge = applyPledgeTransfer_({ totalQty: totalQty, pledgedQty: pledgedQty, action: action, qty: qty });
+    if (!pledge.ok) return { success: false, message: pledge.error };
+    twSheet.getRange(row, 9).setValue(pledge.newPledged);
 
     if (action === "LOCK") {
-      if (qty > unpledgedQty) return { success: false, message: "❌ 未質押股數不足！(最多可撥: " + unpledgedQty + " 股)" };
-      twSheet.getRange(row, 9).setValue(pledgedQty + qty);
-      return { success: true, message: "🔒 質押劃撥成功！鎖定 " + qty + " 股，質押總數: " + (pledgedQty + qty) + " 股" };
+      return { success: true, message: "🔒 質押劃撥成功！鎖定 " + qty + " 股，質押總數: " + pledge.newPledged + " 股" };
     } else {
-      if (qty > pledgedQty) return { success: false, message: "❌ 質押股數不足！(最多可解: " + pledgedQty + " 股)" };
-      twSheet.getRange(row, 9).setValue(pledgedQty - qty);
-      return { success: true, message: "🔓 解除質押成功！釋出 " + qty + " 股，剩餘質押: " + (pledgedQty - qty) + " 股" };
+      return { success: true, message: "🔓 解除質押成功！釋出 " + qty + " 股，剩餘質押: " + pledge.newPledged + " 股" };
     }
   } catch (err) {
     return { success: false, message: "❌ 質押劃撥失敗: " + err.message };
